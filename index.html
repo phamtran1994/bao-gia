@@ -35,7 +35,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .office-option{margin-top:12px;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .office-option label{display:flex;align-items:center;gap:7px}.office-option input{width:16px;height:16px;margin:0;accent-color:var(--green)}
 .office-option small{color:var(--muted);font-size:12px}
-.items-scroll{overflow-x:auto}.item-grid{min-width:725px;--item-columns:minmax(140px,1.8fr) 56px 88px 55px 53px 55px minmax(75px,1fr) minmax(76px,1fr) 68px}
+.items-scroll{overflow-x:auto}.item-grid{min-width:794px;--item-columns:minmax(140px,1.8fr) 56px 88px 55px 70px 56px 55px minmax(75px,1fr) minmax(76px,1fr) 68px}
 .items-head,.item{display:grid;grid-template-columns:var(--item-columns);gap:6px;align-items:center;padding:6px 5px}
 .items-head{background:#eef5f0;border-radius:8px 8px 0 0;color:var(--muted);font-size:11px;font-weight:700;text-align:center;white-space:nowrap}
 .items-head>span:first-child{text-align:left;padding-left:5px}
@@ -186,12 +186,12 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <div class="items-scroll" role="region" aria-label="Danh sách gói dịch vụ" tabindex="0">
 <div class="item-grid">
 <div class="items-head" aria-hidden="true">
-<span>Gói / Hàng hóa</span><span>Số user</span><span>Giá/user/tháng</span><span>Giảm %</span><span>Tặng</span><span>Sử dụng</span><span>Giá gốc</span><span>Sau ưu đãi</span><span></span>
+<span>Gói / Hàng hóa</span><span>Số user</span><span>Giá/user/tháng</span><span>Giảm %</span><span>Tháng tặng<br>chính sách</span><span>Tháng tặng<br>nội bộ</span><span>Sử dụng</span><span>Giá gốc</span><span>Sau ưu đãi</span><span></span>
 </div>
 <div id="items" class="items"></div>
 </div>
 </div>
-<p class="form-help">Mỗi gói mới mặc định 30 user. Số tháng chung áp dụng cho toàn bộ hàng hóa năm đầu. Tháng tặng cộng vào thời gian sử dụng.</p>
+<p class="form-help">Mỗi gói mới mặc định 30 user. Số tháng chung áp dụng cho toàn bộ hàng hóa năm đầu. Có thể cộng tháng tặng theo chính sách chung (3–12 tháng) với tháng tặng nội bộ. Để trống ô chính sách nếu không áp dụng.</p>
 <div class="office-option">
 <label><input type="checkbox" id="office-gift" checked aria-describedby="office-gift-status">Tặng kèm OFFICE+ trong PDF</label>
 <small id="office-gift-status" aria-live="polite"></small>
@@ -227,10 +227,10 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 </div>
 <dl><dt>Giảm tối đa</dt><dd id="budget-limit">—</dd>
 <dt>Giảm trực tiếp và miễn phí</dt><dd id="budget-cash">—</dd>
-<dt>Giá trị tháng tặng</dt><dd id="budget-gifts">—</dd>
-<dt>Tổng ưu đãi quy đổi</dt><dd id="budget-used">—</dd></dl>
+<dt>Giá trị tháng tặng nội bộ</dt><dd id="budget-gifts">—</dd>
+<dt>Tổng ưu đãi nội bộ quy đổi</dt><dd id="budget-used">—</dd></dl>
 <p id="budget-balance" class="budget-balance" role="status"></p>
-<p class="basis">Tính trên tổng giá gốc năm đầu trước VAT, gồm phần mềm, khởi tạo và đào tạo.</p>
+<p class="basis">Tính trên tổng giá gốc năm đầu trước VAT, gồm phần mềm, khởi tạo và đào tạo. Tháng tặng theo chính sách chung nằm ngoài khung này.</p>
 </section>
 <label class="pdf-template">Mẫu báo giá PDF
 <select id="pdf-template">
@@ -254,7 +254,8 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <label><span class="item-label">Số tài khoản</span><input data-field="users" aria-label="Số người dùng" type="number" inputmode="numeric" min="1" max="1000000" value="30"></label>
 <label><span class="item-label">Giá/user/tháng</span><input data-field="price" aria-label="Đơn giá VND mỗi user mỗi tháng" type="number" inputmode="numeric" min="0" max="1000000" placeholder="VND"></label>
 <label><span class="item-label">Giảm phí (%)</span><input data-field="discount" aria-label="Giảm phí theo phần trăm" type="number" inputmode="decimal" min="0" max="100" step=".01" value="0"></label>
-<label><span class="item-label">Tháng tặng</span><input data-field="gifts" aria-label="Số tháng tặng" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
+<label><span class="item-label">Tháng tặng chính sách</span><input data-field="policy-gifts" aria-label="Số tháng tặng theo chính sách chung (3 đến 12 tháng)" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="3–12"></label>
+<label><span class="item-label">Tháng tặng nội bộ</span><input data-field="gifts" aria-label="Số tháng tặng nội bộ" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
 <div><span class="item-label">Sử dụng</span><span class="item-usage" data-usage>—</span></div>
 <div><span class="item-label">Giá gốc</span><span class="item-value" data-original>—</span></div>
 <div><span class="item-label">Sau ưu đãi</span><strong class="item-value" data-amount>—</strong></div>
@@ -366,7 +367,8 @@ function readItem(item,months,renewMonths) {
   const users = parseValue(usersField);
   const price = parseValue(field("price"));
   const discount = toBasisPoints(optValue(field("discount")));
-  const gifts = optValue(field("gifts"));
+  const internalGifts = optValue(field("gifts"));
+  const gifts = internalGifts+optValue(field("policy-gifts"));
   const usersEntered=usersField.value && usersField.value!==usersField.defaultValue;
   const present = Boolean(name || usersEntered || field("price").value || discount || gifts);
   const valid = name && [users,price,months].every(Number.isSafeInteger) &&
@@ -383,7 +385,7 @@ function readItem(item,months,renewMonths) {
   }
   return {present,valid,name,users,price,months,discount,gifts,gross,net,
     features: catalog.get(name)?.features ?? [],
-    giftValue: valid ? users*price*gifts : 0,renewGross: valid ? users*price*renewMonths : 0};
+    internalGiftValue: valid ? users*price*internalGifts : 0,renewGross: valid ? users*price*renewMonths : 0};
 }
 
 function total(software,discount,setup,training,vat) {
@@ -443,7 +445,7 @@ function calculate() {
     cap.validity.valid?toBasisPoints(parseValue(cap)):NaN) : null;
   const later = ready && renewalValid && $("vat").validity.valid
     ? total(renewGross,0-applyRate(renewGross,renewal.discount),0,0,vat) : null;
-  const hasOffer=(budget?.used ?? 0)>0 || renewal.discount>0 || renewal.gifts>0;
+  const hasOffer=(budget?.used ?? 0)>0 || validLines.some(item=>item.gifts>0) || renewal.discount>0 || renewal.gifts>0;
   const condition=hasOffer || conditionEdited ? $("offer-condition").value.trim() : "";
   const officeGiftBlockedBy=lines.some(line=>line.name==="SME+") ? "SME+"
     : lines.some(line=>line.name==="OFFICE+") ? "OFFICE+" : "";
@@ -455,7 +457,7 @@ function discountBudget(grossBeforeVat,lines,fees,capBps) {
   const limit=Number.isInteger(capBps) && capBps>=0 && capBps<=10000
     ? Number(BigInt(grossBeforeVat)*BigInt(capBps)/10000n) : null;
   const cash = plus(lines,"gross")-plus(lines,"net")+plus(fees,"gross")-plus(fees,"net");
-  const gifts = plus(lines,"giftValue");
+  const gifts = plus(lines,"internalGiftValue");
   const used = cash+gifts;
   return {limit,cash,gifts,used,remaining:limit===null?null:limit-used};
 }
