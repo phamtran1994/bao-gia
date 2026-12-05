@@ -32,8 +32,8 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .add{color:var(--green);border-color:#b7d7c8}.items{display:grid;gap:12px}
 .software-card{min-width:0}.software-controls{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
 .software-controls label{min-width:148px}.software-controls .add{min-height:42px}
-.office-option{margin-top:12px;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.office-option label{display:flex;align-items:center;gap:7px}.office-option input{width:16px;height:16px;margin:0;accent-color:var(--green)}
+.office-option,.renew-mode{margin-top:12px;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.office-option label,.renew-mode label{display:flex;align-items:center;gap:7px}.office-option input,.renew-mode input{width:16px;height:16px;margin:0;accent-color:var(--green)}
 .office-option small{color:var(--muted);font-size:12px}
 .items-scroll{overflow-x:auto}.item-grid{min-width:794px;--item-columns:minmax(140px,1.8fr) 56px 88px 55px 70px 56px 55px minmax(75px,1fr) minmax(76px,1fr) 68px}
 .items-head,.item{display:grid;grid-template-columns:var(--item-columns);gap:6px;align-items:center;padding:6px 5px}
@@ -57,7 +57,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .budget-top input{width:67px;height:34px;padding:5px}
 .fee-list{display:grid;gap:11px}.fee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,.55fr) minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}
 .fee:last-child{border-bottom:0;padding-bottom:0}.fee-title{align-self:center;font-size:13px;font-weight:670}.fee-title small{display:block;color:var(--muted);font-weight:450;margin-top:3px}
-.renew{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.renew .condition{grid-column:1/-1}.fee-value-label[hidden]{display:none}
+.renew{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.renew [hidden]{display:none}.fee-value-label[hidden]{display:none}
 @media(min-width:521px) and (max-width:1100px){.fee{grid-template-columns:1fr 1fr}.meta{grid-template-columns:1fr 1fr}}
 .summary{position:sticky;top:18px;background:var(--dark);color:#fff;border-radius:16px;padding:20px 17px;box-shadow:0 12px 26px #123b3215}
 .summary h2{padding-left:3px}.summary table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
@@ -119,7 +119,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
   .item-actions button,.item-actions button.remove{min-width:44px;min-height:44px;padding:0 10px}
   .item-actions button.view-features{flex:1;font-size:13px}
   .software-controls .add,.bar button,.features-dialog button{min-height:44px}
-  .office-option input{width:20px;height:20px;flex:none}
+  .office-option input,.renew-mode input{width:20px;height:20px;flex:none}
 }
 @media(max-width:520px){
   .software-card .section-heading{align-items:stretch;flex-direction:column}
@@ -202,12 +202,15 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <div id="fees" class="fee-list"></div>
 </section>
 <section class="card">
-<div class="section-heading"><div><h2>Gia hạn từ năm 2</h2><p class="form-help">Mặc định 12 tháng, có thể nhập ưu đãi riêng cho kỳ gia hạn.</p></div></div>
+<div class="section-heading"><div><h2>Gia hạn từ năm 2</h2><p class="form-help">Mặc định 12 tháng và áp dụng cùng mức giảm phí dịch vụ năm đầu.</p></div></div>
 <div class="renew">
 <label>Tháng tính phí<input id="renew-months" type="number" inputmode="numeric" min="1" max="120" required value="12"></label>
 <label>Tháng tặng<input id="renew-gifts" type="number" inputmode="numeric" min="0" max="120" required value="0"></label>
-<label>Giảm phần mềm (%)<input id="renew-discount" type="number" inputmode="decimal" min="0" max="100" step=".01" required value="0"></label>
-</div></section>
+<label id="renew-discount-linked">Giảm phần mềm (%)<input id="renew-discount-auto" readonly value="0%"></label>
+<label id="renew-discount-manual" hidden>Giảm phần mềm (%)<input id="renew-discount" type="number" inputmode="decimal" min="0" max="100" step=".01" required value="0" disabled></label>
+</div>
+<div class="renew-mode"><label><input id="renew-follow-first-year" type="checkbox" checked>Áp dụng mức giảm năm đầu của từng gói</label></div>
+</section>
 <section class="card">
 <div class="section-heading"><h2>Điều kiện ưu đãi</h2></div>
 <label>Điều kiện áp dụng chung<textarea id="offer-condition" rows="2" maxlength="500" placeholder="Ví dụ: Thanh toán trong 7 ngày kể từ ngày báo giá"></textarea></label>
@@ -395,12 +398,15 @@ function total(software,discount,setup,training,vat) {
 }
 
 function calculate() {
+  const followFirstYear=$("renew-follow-first-year").checked;
+  const manualDiscount=$("renew-discount");
   const renewal = {
     months: parseValue($("renew-months")), gifts: parseValue($("renew-gifts")),
-    discount: toBasisPoints(parseValue($("renew-discount")))
+    followFirstYear, discount: followFirstYear ? 0 : toBasisPoints(parseValue(manualDiscount))
   };
   const vat = toBasisPoints(parseValue($("vat")));
-  const renewalValid = ["renew-months","renew-gifts","renew-discount"].every(id => $(id).validity.valid);
+  const renewalValid = ["renew-months","renew-gifts"].every(id => $(id).validity.valid)
+    && (followFirstYear || manualDiscount.validity.valid);
   const term=$("service-months"), firstMonths=term.validity.valid?parseValue(term):NaN;
   const lines = [...$("items").children].map(item=>readItem(item,firstMonths,renewal.months)).filter(row=>row.present);
   const validLines = lines.filter(row=>row.valid);
@@ -434,6 +440,17 @@ function calculate() {
   const ready = lines.length > 0 && validLines.length === lines.length;
   const sumGross = plus(validLines,"gross");
   const renewGross = plus(validLines,"renewGross");
+  let renewDiscount=0;
+  if(ready && renewalValid){
+    if(followFirstYear){
+      const rates=new Set(validLines.map(item=>item.discount));
+      renewal.discount=rates.size===1 ? validLines[0].discount : null;
+      renewDiscount=validLines.reduce((sum,item)=>
+        sum+item.renewGross-applyRate(item.renewGross,10000-item.discount),0);
+    }else{
+      renewDiscount=applyRate(renewGross,renewal.discount);
+    }
+  }
   const firstReady = ready && fees.every(fee=>fee.valid);
   const grossBeforeVat = firstReady ? sumGross+plus(fees,"gross") : null;
   const first = firstReady && $("vat").validity.valid
@@ -444,8 +461,8 @@ function calculate() {
   const budget = firstReady ? discountBudget(grossBeforeVat,validLines,fees,
     cap.validity.valid?toBasisPoints(parseValue(cap)):NaN) : null;
   const later = ready && renewalValid && $("vat").validity.valid
-    ? total(renewGross,0-applyRate(renewGross,renewal.discount),0,0,vat) : null;
-  const hasOffer=(budget?.used ?? 0)>0 || validLines.some(item=>item.gifts>0) || renewal.discount>0 || renewal.gifts>0;
+    ? total(renewGross,0-renewDiscount,0,0,vat) : null;
+  const hasOffer=(budget?.used ?? 0)>0 || validLines.some(item=>item.gifts>0) || renewDiscount>0 || renewal.gifts>0;
   const condition=hasOffer || conditionEdited ? $("offer-condition").value.trim() : "";
   const officeGiftBlockedBy=lines.some(line=>line.name==="SME+") ? "SME+"
     : lines.some(line=>line.name==="OFFICE+") ? "OFFICE+" : "";
@@ -489,7 +506,14 @@ function refresh() {
     $("offer-condition").value="Áp dụng khi "+customer+" hoàn tất thủ tục thanh toán trước ngày "+(expiry || "[hạn báo giá]");
   }
   $("add").disabled = $("items").children.length >= MAX_ITEMS;
+  const followFirstYear=$("renew-follow-first-year").checked;
+  $("renew-discount").disabled=followFirstYear;
+  $("renew-discount-manual").hidden=followFirstYear;
+  $("renew-discount-linked").hidden=!followFirstYear;
   const quote = calculate();
+  $("renew-discount-auto").value=quote.renewal.discount===null
+    ? "Theo từng gói"
+    : percent.format(quote.renewal.discount/100)+"%";
   const officeOption=$("office-gift");
   officeOption.disabled=Boolean(quote.officeGiftBlockedBy);
   officeOption.checked=Boolean(quote.officeGift);
@@ -553,8 +577,8 @@ form.addEventListener("change",refresh);
 // The PDF model contains only the fields presented to the customer.
 function customerQuote(quote,client,issued,expires,shortClient="",template="v2") {
   const keepsFirstYearServicePrice=template==="v2" && quote.first[1]<0 && quote.later[1]<0
-    && quote.lines.every(item=>item.discount===quote.renewal.discount);
-  const serviceDiscount=keepsFirstYearServicePrice
+    && (quote.renewal.followFirstYear || quote.lines.every(item=>item.discount===quote.renewal.discount));
+  const serviceDiscount=keepsFirstYearServicePrice && quote.renewal.discount!==null
     ? "Giảm phí dịch vụ ("+percent.format(quote.renewal.discount/100)+"% năm đầu và kỳ gia hạn)"
     : serviceDiscountLabel(quote);
   return {
@@ -580,6 +604,9 @@ function customerQuote(quote,client,issued,expires,shortClient="",template="v2")
 }
 
 function serviceDiscountLabel(quote){
+  if(quote.renewal.followFirstYear && quote.renewal.discount===null){
+    return "Giảm phí dịch vụ (theo từng gói)";
+  }
   const first=quote.first[1]<0 ? percent.format(-100*quote.first[1]/quote.first[0])+"%" : "";
   const later=quote.later[1]<0 ? percent.format(quote.renewal.discount/100)+"%" : "";
   if(first && later && first!==later)return "Giảm phí dịch vụ (năm đầu "+first+" / gia hạn "+later+")";
