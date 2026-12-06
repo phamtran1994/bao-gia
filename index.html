@@ -35,7 +35,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .office-option,.renew-mode{margin-top:12px;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .office-option label,.renew-mode label{display:flex;align-items:center;gap:7px}.office-option input,.renew-mode input{width:16px;height:16px;margin:0;accent-color:var(--green)}
 .office-option small{color:var(--muted);font-size:12px}
-.items-scroll{overflow-x:auto}.item-grid{min-width:794px;--item-columns:minmax(140px,1.8fr) 56px 88px 55px 70px 56px 55px minmax(75px,1fr) minmax(76px,1fr) 68px}
+.items-scroll{overflow-x:auto}.item-grid{min-width:805px;--item-columns:minmax(140px,1.8fr) 56px 88px 55px 70px 56px 55px minmax(75px,1fr) minmax(76px,1fr) 68px}
 .items-head,.item{display:grid;grid-template-columns:var(--item-columns);gap:6px;align-items:center;padding:6px 5px}
 .items-head{background:#eef5f0;border-radius:8px 8px 0 0;color:var(--muted);font-size:11px;font-weight:700;text-align:center;white-space:nowrap}
 .items-head>span:first-child{text-align:left;padding-left:5px}
@@ -66,6 +66,14 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .summary tbody th{text-align:left;font-weight:470;white-space:normal}.summary tr.total{background:#24584c}.summary tr.total th,.summary tr.total td{font-size:13px;font-weight:750}
 .summary .sub{margin:12px 3px 0;color:#cce8dc;font-size:12px}
 .pdf-template{margin-top:16px;color:#e4f4ec}.pdf-template select{color:var(--ink)}
+.pdf-options{display:flex;align-items:center;gap:8px;margin-top:10px;color:#e4f4ec}
+.pdf-options input{width:18px;height:18px;margin:0;accent-color:#91d5aa}
+.pdf-preview-button{width:100%;min-height:44px;margin-top:12px;color:var(--dark)}
+.pdf-preview{width:min(860px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--ink)}
+.pdf-preview::backdrop{background:#123b32aa}
+.pdf-preview-pages{display:grid;gap:12px}
+.pdf-preview-pages svg{display:block;width:100%;height:auto;background:white;border:1px solid var(--line)}
+.pdf-preview .section-heading{position:sticky;top:-14px;background:var(--page);padding:8px 0}
 .export{width:100%;margin-top:8px;min-height:44px;background:#c5f4d5;border-color:#c5f4d5;color:#0f4433;font-size:14px}.export:hover{background:#dcfae4}
 .pdf-download{margin-top:8px;min-height:44px;padding:10px;display:grid;place-items:center;border:1px solid #c5f4d5;border-radius:9px;color:#e4f4ec;font-weight:650}
 .pdf-download[hidden]{display:none}
@@ -78,6 +86,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .summary tbody th{min-width:78px}.summary tbody td{font-variant-numeric:tabular-nums}
 .budget{background:#eff9f2;border-radius:10px;color:#183e31;padding:12px;margin-top:14px}
 .budget[data-over="true"]{background:#ffebe3;color:#792b18}
+.budget-alert{position:sticky;top:8px;z-index:2;margin:12px 0 0;padding:10px 14px;border:1px solid #db9684;border-radius:10px;background:#fff1ec;color:#792b18;font-size:14px;font-weight:700}
 .budget dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;margin:9px 0 0;font-size:12px}
 .budget dt,.budget dd{margin:0}.budget dd{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
 .budget .budget-balance{font-weight:750;margin-top:8px;font-size:13px}.budget .basis{margin-top:7px;font-size:11px}
@@ -151,6 +160,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <button id="new" type="button">Báo giá mới</button>
 </div></header>
 <main class="frame">
+<p id="budget-alert" class="budget-alert" role="alert" hidden></p>
 <div class="intro">
   <h1>BÁO GIÁ</h1>
   <p class="quote-subtitle" id="quote-subtitle">DỊCH VỤ NỀN TẢNG QUẢN TRỊ DOANH NGHIỆP FASTWORK CLOUD - 12 THÁNG</p>
@@ -191,7 +201,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <div id="items" class="items"></div>
 </div>
 </div>
-<p class="form-help">Mỗi gói mới mặc định 30 user. Số tháng chung áp dụng cho toàn bộ hàng hóa năm đầu. Có thể cộng tháng tặng theo chính sách chung (3–12 tháng) với tháng tặng nội bộ. Để trống ô chính sách nếu không áp dụng.</p>
+<p class="form-help">Mỗi gói mới mặc định 30 user. Số tháng chung áp dụng cho toàn bộ hàng hóa năm đầu. Hai ô tháng tặng được đồng bộ giữa các gói. Tháng tặng chính sách bắt đầu từ 1 tháng. Để trống nếu không áp dụng.</p>
 <div class="office-option">
 <label><input type="checkbox" id="office-gift" checked aria-describedby="office-gift-status">Tặng kèm OFFICE+ trong PDF</label>
 <small id="office-gift-status" aria-live="polite"></small>
@@ -241,12 +251,18 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <option value="v2" selected>V2 · Khung tiết kiệm nổi bật</option>
 </select>
 </label>
+<label class="pdf-options"><input id="pdf-grid" type="checkbox" checked>Kẻ dòng và cột bảng hàng hóa trong PDF</label>
 <button id="export" class="export" type="submit">Xuất PDF gửi khách</button>
+<button id="preview-pdf" class="pdf-preview-button" type="submit">Xem trước PDF</button>
 <a class="pdf-download" id="pdf-download" hidden>Tải PDF</a>
 <p class="status" id="status" role="status"></p>
 </aside>
 </form>
 </main>
+<dialog id="pdf-preview-dialog" class="pdf-preview" aria-labelledby="pdf-preview-title">
+<div class="section-heading"><h2 id="pdf-preview-title">Xem trước báo giá PDF</h2><form method="dialog"><button type="submit">Đóng</button></form></div>
+<div id="pdf-preview-pages" class="pdf-preview-pages"></div>
+</dialog>
 <dialog id="features-dialog" class="features-dialog" aria-labelledby="feature-title">
   <div class="section-heading"><h2 id="feature-title">Tính năng</h2><button type="button" id="features-close">Đóng</button></div>
   <ul id="feature-list"></ul>
@@ -257,7 +273,7 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <label><span class="item-label">Số tài khoản</span><input data-field="users" aria-label="Số người dùng" type="number" inputmode="numeric" min="1" max="1000000" value="30"></label>
 <label><span class="item-label">Giá/user/tháng</span><input data-field="price" aria-label="Đơn giá VND mỗi user mỗi tháng" type="number" inputmode="numeric" min="0" max="1000000" placeholder="VND"></label>
 <label><span class="item-label">Giảm phí (%)</span><input data-field="discount" aria-label="Giảm phí theo phần trăm" type="number" inputmode="decimal" min="0" max="100" step=".01" value="0"></label>
-<label><span class="item-label">Tháng tặng chính sách</span><input data-field="policy-gifts" aria-label="Số tháng tặng theo chính sách chung (3 đến 12 tháng)" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="3–12"></label>
+<label><span class="item-label">Tháng tặng chính sách</span><input data-field="policy-gifts" aria-label="Số tháng tặng theo chính sách chung" type="number" inputmode="numeric" min="1" step="1"></label>
 <label><span class="item-label">Tháng tặng nội bộ</span><input data-field="gifts" aria-label="Số tháng tặng nội bộ" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
 <div><span class="item-label">Sử dụng</span><span class="item-usage" data-usage>—</span></div>
 <div><span class="item-label">Giá gốc</span><span class="item-value" data-original>—</span></div>
@@ -315,9 +331,14 @@ const toBasisPoints = rate => Math.round(rate * 100);
 const applyRate = (amount,bps) => Number((BigInt(amount) * BigInt(bps) + 5000n) / 10000n);
 const plus = (rows,key) => rows.reduce((total,row) => total + row[key],0);
 
+const giftFields=["policy-gifts","gifts"];
+const itemField=(item,key)=>item.querySelector('[data-field="'+key+'"]');
+
 function addItem() {
   const item = $("item-template").content.firstElementChild.cloneNode(true);
-  const get = key => item.querySelector('[data-field="'+key+'"]');
+  const get=key=>itemField(item,key);
+  const first=$("items").firstElementChild;
+  if(first)for(const key of giftFields)get(key).value=itemField(first,key).value;
   for (const {name,price} of catalog.values()) get("name").append(new Option(name+" · "+money(price),name));
   const view=item.querySelector(".view-features");
   get("name").addEventListener("change",() => {
@@ -364,7 +385,7 @@ function fillFees() {
 }
 
 function readItem(item,months,renewMonths) {
-  const field = key => item.querySelector('[data-field="'+key+'"]');
+  const field=key=>itemField(item,key);
   const name = field("name").value;
   const usersField=field("users");
   const users = parseValue(usersField);
@@ -373,8 +394,8 @@ function readItem(item,months,renewMonths) {
   const internalGifts = optValue(field("gifts"));
   const gifts = internalGifts+optValue(field("policy-gifts"));
   const usersEntered=usersField.value && usersField.value!==usersField.defaultValue;
-  const present = Boolean(name || usersEntered || field("price").value || discount || gifts);
-  const valid = name && [users,price,months].every(Number.isSafeInteger) &&
+  const present = Boolean(name || usersEntered || field("price").value || discount);
+  const valid = name && [users,price,months,gifts,months+gifts,users*price*gifts].every(Number.isSafeInteger) &&
     [...item.querySelectorAll("input")].every(el => el.validity.valid);
   const gross = valid ? users*price*months : 0;
   const net = valid ? applyRate(gross,10000-discount) : 0;
@@ -483,7 +504,12 @@ function showBudget(budget) {
   for (const item of ["limit","cash","gifts","used"]) {
     $("budget-"+item).textContent = budget?.[item] == null ? "—" : money(budget[item]);
   }
-  $("budget").dataset.over = String(Boolean(budget && budget.remaining<0));
+  const isOver=Boolean(budget && budget.remaining<0);
+  const alert=$("budget-alert");
+  const message=isOver ? "Vượt khung ưu đãi nội bộ "+money(-budget.remaining)+"." : "";
+  alert.hidden=!isOver;
+  if(alert.textContent!==message)alert.textContent=message;
+  $("budget").dataset.over = String(isOver);
   $("budget-balance").textContent = !budget ? "" : budget.remaining===null
     ? "Nhập tỷ lệ tối đa từ 0% đến 100%."
     : budget.remaining<0 ? "Vượt khung "+money(-budget.remaining)
@@ -568,6 +594,13 @@ $("new").addEventListener("click",() => {
 form.addEventListener("input",event => {
   if(event.target===$("offer-condition"))conditionEdited=true;
   if(event.target===$("office-gift"))includeOfficeGift=event.target.checked;
+  const giftField=event.target.dataset.field;
+  if(giftFields.includes(giftField)){
+    for(const item of $("items").children){
+      const field=itemField(item,giftField);
+      if(field!==event.target)field.value=event.target.value;
+    }
+  }
   dirty = true;
   $("status").textContent = "";
   refresh();
@@ -575,22 +608,41 @@ form.addEventListener("input",event => {
 form.addEventListener("change",refresh);
 
 // The PDF model contains only the fields presented to the customer.
-function customerQuote(quote,client,issued,expires,shortClient="",template="v2") {
+function customerQuote(quote,client,issued,expires,shortClient="",template="v2",grid=true) {
   const keepsFirstYearServicePrice=template==="v2" && quote.first[1]<0 && quote.later[1]<0
     && (quote.renewal.followFirstYear || quote.lines.every(item=>item.discount===quote.renewal.discount));
-  const serviceDiscount=keepsFirstYearServicePrice && quote.renewal.discount!==null
-    ? "Giảm phí dịch vụ ("+percent.format(quote.renewal.discount/100)+"% năm đầu và kỳ gia hạn)"
-    : serviceDiscountLabel(quote);
+  let cumulativeRenewGross=0, allocatedRenewDiscount=0;
+  const reductions=quote.lines.flatMap(item=>{
+    const renewalGross=item.users*item.price*quote.renewal.months;
+    cumulativeRenewGross+=renewalGross;
+    const renewalRate=quote.renewal.followFirstYear ? item.discount : quote.renewal.discount;
+    const firstDiscount=item.gross-item.net;
+    const renewalDiscount=quote.renewal.followFirstYear
+      ? renewalGross-applyRate(renewalGross,10000-renewalRate)
+      : applyRate(cumulativeRenewGross,renewalRate)-allocatedRenewDiscount;
+    allocatedRenewDiscount+=renewalDiscount;
+    if(!firstDiscount && !renewalDiscount)return [];
+    const firstRate=percent.format(item.discount/100)+"%";
+    const laterRate=percent.format(renewalRate/100)+"%";
+    const terms=firstDiscount && renewalDiscount && item.discount===renewalRate
+      ? firstRate+" kỳ đầu và gia hạn"
+      : [firstDiscount ? firstRate+" kỳ đầu" : "",renewalDiscount ? laterRate+" gia hạn" : ""].filter(Boolean).join(" / ");
+    return [["Giảm phí "+item.name+" ("+terms+")",firstDiscount || null,renewalDiscount || null]];
+  });
+  const setupGross=quote.original[2]+quote.original[3];
+  const setupNet=quote.first[2]+quote.first[3];
+  const setupDiscount=setupGross-setupNet;
+  if(setupDiscount){
+    const label=setupNet===0 ? "Miễn phí khởi tạo & đào tạo" : "Giảm phí khởi tạo & đào tạo";
+    reductions.push([label,setupDiscount,null]);
+  }
   return {
-    template,keepsFirstYearServicePrice,
+    template,grid,keepsFirstYearServicePrice,
     client,issued,expires,vat:quote.vat,condition:quote.condition,
     paymentMemo:(shortClient || client)+" thanh toan phan mem Fastwork",
     officeGift:quote.officeGift,
     gross:[quote.original[4],quote.later[0]],
-    reductions:[
-      [serviceDiscount,-quote.first[1],-quote.later[1] || null],
-      ["Giảm phí khởi tạo & đào tạo",quote.original[2]+quote.original[3]-quote.first[2]-quote.first[3],null],
-    ].filter(([,initial,renewal])=>initial || renewal),
+    reductions,
     totals:quote.first.slice(4).map((amount,index)=>[amount,quote.later[index+4]]),
     renewal:{
       months:quote.renewal.months,gifts:quote.renewal.gifts
@@ -601,16 +653,6 @@ function customerQuote(quote,client,issued,expires,shortClient="",template="v2")
     fees:quote.fees.map(({qty,gross},index)=>({qty,gross,index,label:feeLabels[index]}))
       .filter((fee,index)=>index===0 || fee.qty>0)
   };
-}
-
-function serviceDiscountLabel(quote){
-  if(quote.renewal.followFirstYear && quote.renewal.discount===null){
-    return "Giảm phí dịch vụ (theo từng gói)";
-  }
-  const first=quote.first[1]<0 ? percent.format(-100*quote.first[1]/quote.first[0])+"%" : "";
-  const later=quote.later[1]<0 ? percent.format(quote.renewal.discount/100)+"%" : "";
-  if(first && later && first!==later)return "Giảm phí dịch vụ (năm đầu "+first+" / gia hạn "+later+")";
-  return "Giảm phí dịch vụ"+(first || later?" ("+(first || later)+")":"");
 }
 
 const pdfEncoder = new TextEncoder();
@@ -708,7 +750,7 @@ function wrapPdf(text,maxWidth,size,font) {
   return result;
 }
 
-function buildPdf(quote,trySinglePage=true) {
+function buildPdf(quote,trySinglePage=true,preview=false) {
   const pdf=pdfWriter(),catalog=pdf.reserve(),pageTree=pdf.reserve();
   const [regular,bold]=pdfAssets.fonts.map(font=>pdfFont(pdf,font));
   const [logoW,logoH]=pdfAssets.logo.size;
@@ -720,15 +762,28 @@ function buildPdf(quote,trySinglePage=true) {
   const pages=[];
   const headerLinks=[];
   const website="https://fastwork.vn/";
-  let commands=[],y=0;
+  const previewPages=[];
+  const escapeSvg=value=>value.replace(/[&<>]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[char]);
+  const svgColor=value=>"rgb("+value.split(" ").map(part=>Math.round(Number(part)*255)).join(",")+")";
+  let commands=[],svg,y=0;
   function text(value,x,top,{size=10,weight=false,italic=false,fill=color.ink,align="left"}={}) {
     const font=weight?bold:regular, label=String(value);
     const labelWidth=font.width(label,size);
     const left=x-(align==="right"?labelWidth:align==="center"?labelWidth/2:0);
+    if(preview){
+      const transform=italic?' transform="translate('+left+' '+top+') skewX(-11.31) translate('+(-left)+' '+(-top)+')"':"";
+      svg.push('<text x="'+left+'" y="'+top+'" fill="'+svgColor(fill)+'" font-size="'+size
+        +'" font-weight="'+(weight?700:400)+'" xml:space="preserve"'+transform+'>'+escapeSvg(label)+'</text>');
+      return;
+    }
     commands.push("BT /"+(weight?"F2":"F1")+" "+size+" Tf "+fill+" rg 1 0 "+(italic?"0.2":"0")+" 1 "+left.toFixed(2)+" "+
       (height-top).toFixed(2)+" Tm <"+font.encode(label)+"> Tj ET");
   }
   function rect(x,top,w,h,fill){
+    if(preview){
+      svg.push('<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+h+'" fill="'+svgColor(fill)+'"/>');
+      return;
+    }
     commands.push(fill+" rg "+x.toFixed(2)+" "+(height-top-h).toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re f");
   }
   function rule(x,top,w){
@@ -738,7 +793,14 @@ function buildPdf(quote,trySinglePage=true) {
     commands=[];
     pages.push(commands);
     const logoWidth=125,logoHeight=logoWidth*logoH/logoW;
-    commands.push("q "+logoWidth+" 0 0 "+logoHeight.toFixed(2)+" "+margin+" "+(height-61).toFixed(2)+" cm /Logo Do Q");
+    if(preview){
+      svg=[];
+      previewPages.push(svg);
+      svg.push('<image x="'+margin+'" y="'+(61-logoHeight)+'" width="'+logoWidth+'" height="'+logoHeight
+        +'" href="data:image/jpeg;base64,'+pdfAssets.logo.data+'"/>');
+    }else{
+      commands.push("q "+logoWidth+" 0 0 "+logoHeight.toFixed(2)+" "+margin+" "+(height-61).toFixed(2)+" cm /Logo Do Q");
+    }
     const company="CHI NHÁNH CÔNG TY TNHH CÔNG NGHỆ FASTWORK VIỆT NAM";
     const headerWidth=inner-logoWidth-16;
     const companySize=Math.min(9.25,9.25*headerWidth/bold.width(company,9.25));
@@ -781,7 +843,7 @@ function buildPdf(quote,trySinglePage=true) {
   }
   function tableSection(label,values){
     rect(margin,y,inner,18,color.light);
-    if(values)columnRules(18);
+    if(quote.grid && values)columnRules(18);
     text(label,margin+8,y+12,{size:9,weight:true,fill:color.dark});
     if(label.startsWith("B.")){
       const suffix=" | Chỉ thu năm đầu";
@@ -797,9 +859,9 @@ function buildPdf(quote,trySinglePage=true) {
     tableHeader();
     if(group)tableSection(headings[group]+" (tiếp theo)");
   }
-  function columnRules(depth){
-    rect(firstEdge,y,0.55,depth,color.line);
-    rect(renewalEdge,y,0.55,depth,color.line);
+  function columnRules(depth,fill=color.line){
+    rect(firstEdge,y,0.55,depth,fill);
+    rect(renewalEdge,y,0.55,depth,fill);
   }
   function amounts(values,top,{weight=false,fill=color.ink,fontSize=9.3}={}){
     values.forEach((value,index)=>{
@@ -810,18 +872,18 @@ function buildPdf(quote,trySinglePage=true) {
       text(label,(index===0?renewalEdge:right)-8,top,{size,weight,fill,align:"right"});
     });
   }
-  const discountAmount=value=>value===null?"":value?"- "+format(value):"—";
-  function totalRow(label,values,{weight=false,highlight=false,dark=false,discount=false,fontSize=9.3}={}){
+  const discountAmount=value=>value===null?"":value?"-"+format(value)+" đ":"—";
+  function totalRow(label,values,{weight=false,highlight=false,dark=false,discount=false,fontSize=9.3,stroke=color.line}={}){
     const depth=dark?22:rowHeight;
     if(dark || highlight)rect(margin,y,inner,depth,dark?color.dark:color.light);
-    if(!dark)columnRules(depth);
+    if(!dark)columnRules(depth,stroke);
     const ink=dark?color.white:discount?"0.45 0.25 0.10":color.ink;
     const labelFont=weight?bold:regular;
     const size=Math.min(fontSize,fontSize*descriptionWidth/labelFont.width(label,fontSize));
     text(label,margin+8,y+(dark?15:12),{size,weight,fill:ink});
     const shown=discount?values.map(discountAmount):values;
     amounts(shown,y+(dark?15:12),{weight,fill:ink,fontSize});
-    rule(margin,y+depth,inner);
+    rect(margin,y+depth-0.55,inner,0.55,stroke);
     y+=depth;
   }
 
@@ -836,7 +898,7 @@ function buildPdf(quote,trySinglePage=true) {
     const depth=6+nameLines.length*11.5+basis.length*10+featuresRows.length*10;
     tableNeed(depth+(sectionValues?18:0),sectionValues?null:group);
     if(sectionValues)tableSection(headings[group],sectionValues);
-    columnRules(depth);
+    if(quote.grid)columnRules(depth);
     let top=y+12;
     if(values)amounts(values,top,{weight:true});
     nameLines.forEach(line=>{
@@ -853,7 +915,7 @@ function buildPdf(quote,trySinglePage=true) {
       top+=10;
     });
     const lineWeight=closing?1.35:0.45;
-    rect(margin,y+depth-lineWeight,inner,lineWeight,closing?color.dark:color.line);
+    if(quote.grid || closing)rect(margin,y+depth-lineWeight,inner,lineWeight,closing?color.dark:color.line);
     y+=depth;
   }
   function services(){
@@ -885,20 +947,23 @@ function buildPdf(quote,trySinglePage=true) {
       sectionValues:[plus(quote.fees,"gross"),0],features,closing:true});
   }
   function sumTable(){
-    const accountLabel=item=>format(item.users)+" tài khoản gói "+item.name;
-    const giftLine=(months,items)=>{
-      const accounts=items.map(accountLabel);
-      const recipients=accounts.length===1 ? accounts[0] : accounts.slice(0,-1).join(", ")+" và "+accounts.at(-1);
-      return "Tặng "+format(months)+" tháng sử dụng cho "+recipients;
+    const giftLine=(months,billedMonths,items,renewal=false)=>{
+      const value=items.reduce((total,item)=>total+item.users*item.price*months,0);
+      const valueLabel=value%1000000===0 && value>0 ? format(value/1000000)+" triệu đồng" : format(value)+" đồng";
+      const scope=renewal || items.length===quote.lines.length ? "" : " ("+items.map(item=>item.name).join(", ")+")";
+      return (renewal?"Gia hạn: ":"")+"Tặng "+format(months)+" tháng sử dụng"+scope
+        +" · Tổng sử dụng "+format(billedMonths+months)+" tháng "+(renewal?"kỳ gia hạn":"kỳ đầu")
+        +" · Tương đương "+valueLabel;
     };
     const byGiftMonths=new Map();
     for(const item of quote.lines){
       if(!item.gifts)continue;
-      if(!byGiftMonths.has(item.gifts))byGiftMonths.set(item.gifts,[]);
-      byGiftMonths.get(item.gifts).push(item);
+      const key=item.months+":"+item.gifts;
+      if(!byGiftMonths.has(key))byGiftMonths.set(key,[]);
+      byGiftMonths.get(key).push(item);
     }
-    const gifts=[...byGiftMonths].map(([months,items])=>giftLine(months,items));
-    if(quote.renewal.gifts)gifts.push("Gia hạn: "+giftLine(quote.renewal.gifts,quote.lines));
+    const gifts=[...byGiftMonths.values()].map(items=>giftLine(items[0].gifts,items[0].months,items));
+    if(quote.renewal.gifts)gifts.push(giftLine(quote.renewal.gifts,quote.renewal.months,quote.lines,true));
     const offerSize=quote.reductions.reduce((limit,[label,...values])=>Math.min(limit,
       descriptionWidth/bold.width(label,1),
       ...values.filter(value=>value!==null).map(value=>amountWidth/bold.width(discountAmount(value),1))),9.3);
@@ -919,21 +984,23 @@ function buildPdf(quote,trySinglePage=true) {
     const firstGiftValue=quote.lines.reduce((total,item)=>total+item.users*item.price*item.gifts,0);
     const showSavings=useV2 && firstDirectSavings+firstGiftValue>0;
     const showRenewalNote=quote.keepsFirstYearServicePrice;
-    const savingsHeight=(showSavings?52:0)+(showRenewalNote?15:0);
+    const savingsHeight=(showSavings?67:0)+(showRenewalNote?15:0);
     tableNeed(count*rowHeight+22+offerHeight+savingsHeight+(offerNote?14:0));
     totalRow("Tổng phí trước VAT (A + B)",quote.gross,{weight:true});
     if(offerHeight){
       const offerTop=y;
       const frame="0.69 0.48 0.28", offerInk="0.45 0.25 0.10";
       rect(margin,offerTop,inner,offerHeight,"0.99 0.96 0.90");
-      quote.reductions.forEach(([label,initial,renewal])=>totalRow(label,[initial,renewal],{weight:true,discount:true,fontSize:offerSize}));
+      quote.reductions.forEach(([label,initial,renewal])=>totalRow(label,[initial,renewal],{weight:true,discount:true,fontSize:offerSize,stroke:frame}));
       for(const [rows,depth,ink] of [[giftRows,giftHeight,offerInk],[conditionLines,conditionHeight,color.dark]]){
+        if(rows===conditionLines && depth)rect(margin,y,inner,depth,color.light);
         rows.forEach((line,index)=>text(line,margin+8,y+12+index*11,{size:offerSize,weight:true,fill:ink}));
         y+=depth;
+        if(depth)rect(margin,y-0.55,inner,0.55,frame);
       }
       rect(margin,offerTop,inner,0.8,frame);
       rect(margin,y-0.8,inner,0.8,frame);
-      rect(margin,offerTop,0.8,offerHeight,frame);
+      rect(margin,offerTop,2.2,offerHeight,frame);
       rect(right-0.8,offerTop,0.8,offerHeight,frame);
     }
     if(offerHeight)totalRow("Tổng trước VAT sau ưu đãi",quote.totals[0],{weight:true});
@@ -958,7 +1025,7 @@ function buildPdf(quote,trySinglePage=true) {
       }
     }
     if(showSavings){
-      const listPrice=quote.gross[0];
+      const listPrice=quote.gross[0]+firstGiftValue;
       const totalSavings=firstDirectSavings+firstGiftValue;
       const savingsRate=listPrice ? totalSavings/listPrice*100 : 0;
       const top=y+6, labelWidth=127, infoX=margin+labelWidth+14;
@@ -967,16 +1034,22 @@ function buildPdf(quote,trySinglePage=true) {
       rect(margin,top,labelWidth,46,"0.96 0.81 0.56");
       rect(margin+labelWidth,top,0.7,46,"0.79 0.63 0.39");
       text("TIẾT KIỆM",margin+labelWidth/2,top+13,{size:8.4,weight:true,fill:warmInk,align:"center"});
-      text(percent.format(savingsRate)+"%",margin+labelWidth/2,top+32,{size:21,weight:true,fill:warmInk,align:"center"});
+      const savingsRateLabel=percent.format(savingsRate)+"%";
+      text(savingsRateLabel,margin+labelWidth/2,top+32,
+        {size:Math.min(21,(labelWidth-16)/bold.width(savingsRateLabel,1)),weight:true,fill:warmInk,align:"center"});
       text("so với giá gốc năm đầu",margin+labelWidth/2,top+41,{size:6.8,fill:warmInk,align:"center"});
       text("TỔNG GIÁ TRỊ ƯU ĐÃI NĂM ĐẦU · CHƯA VAT",infoX,top+12,{size:8.6,weight:true,fill:warmInk});
-      text(format(totalSavings)+" VNĐ",infoX,top+29,{size:16,weight:true,fill:color.dark});
-      text("Giảm trực tiếp "+format(firstDirectSavings)+" đ  ·  Tháng tặng tương đương "+format(firstGiftValue)+"đ",
-        infoX,top+41,{size:9,fill:color.ink});
+      const savingsValue=format(totalSavings)+" VNĐ";
+      const savingsDetail="Giảm trực tiếp "+format(firstDirectSavings)+" đ  ·  Tháng tặng tương đương "+format(firstGiftValue)+"đ";
+      const rightWidth=right-infoX-10;
+      text(savingsValue,infoX,top+29,{size:Math.min(16,rightWidth/bold.width(savingsValue,1)),weight:true,fill:color.dark});
+      text(savingsDetail,infoX,top+41,{size:Math.min(9,rightWidth/regular.width(savingsDetail,1)),fill:color.ink});
+      rect(margin,top+46,inner,showRenewalNote?30:15,"0.99 0.96 0.90");
+      text("• Giá gốc trước VAT tính theo tổng thời gian sử dụng, gồm cả tháng tặng.",
+        margin+10,top+56.5,{size:8.7,fill:warmInk});
       if(showRenewalNote){
-        rect(margin,top+46,inner,15,"0.94 0.87 0.73");
-        text("Các kỳ gia hạn tiếp theo áp dụng đơn giá dịch vụ sau giảm của năm đầu.",
-          margin+10,top+56.5,{size:8.7,weight:true,fill:warmInk});
+        text("• Các kỳ gia hạn tiếp theo áp dụng đơn giá dịch vụ sau giảm của năm đầu.",
+          margin+10,top+71.5,{size:8.7,weight:true,fill:warmInk});
       }
       y+=savingsHeight;
     }
@@ -1125,9 +1198,22 @@ function buildPdf(quote,trySinglePage=true) {
   const quotePageCount=pages.length;
   const anchor=22;
   const scale=trySinglePage ? Math.min(1,(height-bottom-anchor)/(y-anchor)) : 1;
-  if(scale<0.88)return buildPdf(quote,false);
+  if(scale<0.88)return buildPdf(quote,false,preview);
   const shiftX=(1-scale)*width/2,shiftY=(1-scale)*(height-anchor);
   notes();
+  if(preview){
+    return previewPages.map((body,index)=>{
+      const layout=body.join("");
+      const pageScale=index<quotePageCount?scale:1;
+      svg=[];
+      rule(margin,height-45,inner);
+      text("Trang "+(index+1)+"/"+pages.length,right,height-29,{size:9,fill:color.muted,align:"right"});
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height
+        +'" role="img" aria-label="Trang '+(index+1)+'" font-family="BaoGiaPDF, sans-serif">'
+        +'<g transform="translate('+((1-pageScale)*width/2)+' '+((1-pageScale)*anchor)+') scale('+pageScale+')">'
+        +layout+'</g>'+svg.join("")+'</svg>';
+    });
+  }
   const ids=pages.map((body,index)=>{
     const scaled=index<quotePageCount && scale<1;
     if(scaled){
@@ -1190,7 +1276,20 @@ form.addEventListener("submit",async event=>{
   try {
     const shortClient=$("client-short").value.trim();
     const template=$("pdf-template").value;
-    const pdf=buildPdf(customerQuote(quote,client,issued,expires,shortClient,template));
+    const model=customerQuote(quote,client,issued,expires,shortClient,template,$("pdf-grid").checked);
+    if(event.submitter===$("preview-pdf")){
+      const pages=buildPdf(model,true,true);
+      const fonts=pdfAssets.fonts.map((font,index)=>
+        '@font-face{font-family:BaoGiaPDF;font-weight:'+(index?700:400)
+        +';src:url(data:font/ttf;base64,'+font.font+') format("truetype")}').join("");
+      $("pdf-preview-pages").innerHTML="<style>"+fonts+"</style>"+pages.join("");
+      $("pdf-preview-title").textContent="Xem trước báo giá PDF "+template.toUpperCase();
+      const dialog=$("pdf-preview-dialog");
+      dialog.showModal();
+      dialog.scrollTop=0;
+      return;
+    }
+    const pdf=buildPdf(model);
     const safeShortClient=shortClient.replace(/[<>:"/\\|?*\u0000-\u001f]/g,"_").replace(/^[.\s]+|[.\s]+$/g,"");
     const safeClient=client.replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"").slice(0,65);
     const filename="FastWork.BaoGiaCloud2026."+(safeShortClient || safeClient || "KhachHang")+".pdf";
@@ -1226,7 +1325,7 @@ form.addEventListener("submit",async event=>{
     }
   } catch(error) {
     console.error(error);
-    status.textContent="Xuất file chưa thành công. Hãy thử lại.";
+    status.textContent="Chưa tạo được bản báo giá. Hãy thử lại.";
   }
 });
 reset();
