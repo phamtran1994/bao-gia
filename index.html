@@ -65,6 +65,12 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 .summary tbody th,.summary tbody td{font-size:12px;border-top:1px solid #3a5f53;text-align:right;padding:8px 5px;white-space:nowrap}
 .summary tbody th{text-align:left;font-weight:470;white-space:normal}.summary tr.total{background:#24584c}.summary tr.total th,.summary tr.total td{font-size:13px;font-weight:750}
 .summary .sub{margin:12px 3px 0;color:#cce8dc;font-size:12px}
+.note-settings summary{cursor:pointer;font-weight:750;color:var(--dark)}
+.note-editors{display:grid;gap:12px;margin-top:12px}
+.note-editor{padding:10px;border:1px solid var(--line);border-radius:8px}
+.note-editor label{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.note-editor input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--green)}
+.note-editor textarea:disabled{opacity:.65}
 .pdf-template{margin-top:16px;color:#e4f4ec}.pdf-template select{color:var(--ink)}
 .pdf-options{display:flex;align-items:center;gap:8px;margin-top:10px;color:#e4f4ec}
 .pdf-options input{width:18px;height:18px;margin:0;accent-color:#91d5aa}
@@ -225,6 +231,11 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <div class="section-heading"><h2>Điều kiện ưu đãi</h2></div>
 <label>Điều kiện áp dụng chung<textarea id="offer-condition" rows="2" maxlength="500" placeholder="Ví dụ: Thanh toán trong 7 ngày kể từ ngày báo giá"></textarea></label>
 </section>
+<details class="card note-settings">
+<summary>Ghi chú trên PDF</summary>
+<p class="form-help">Bỏ chọn để ẩn từng mục. Mỗi dòng trong ô nhập là một gạch đầu dòng. Dùng <strong>{Tên công ty}</strong> để tự điền tên viết tắt hoặc tên khách hàng.</p>
+<div id="note-editors" class="note-editors"></div>
+</details>
 </div>
 <aside class="summary" aria-labelledby="summary-heading">
 <h2 id="summary-heading">Tổng chi phí</h2>
@@ -282,6 +293,12 @@ button{border:1px solid var(--line);background:white;border-radius:9px;padding:9
 <button type="button" class="view-features" disabled aria-label="Xem tính năng của gói" title="Xem tính năng">Xem</button>
 <button type="button" class="remove" aria-label="Xóa gói dịch vụ" title="Xóa gói dịch vụ">×</button>
 </div>
+</fieldset>
+</template>
+<template id="note-template">
+<fieldset class="note-editor">
+<label><input type="checkbox" checked><span></span></label>
+<textarea></textarea>
 </fieldset>
 </template>
 <template id="fee-template">
@@ -576,6 +593,7 @@ function reset() {
   $("items").replaceChildren();
   addItem();
   fillFees();
+  fillNoteEditors();
   $("status").textContent = "";
   dirty = false;
   refresh();
@@ -606,6 +624,77 @@ form.addEventListener("input",event => {
   refresh();
 });
 form.addEventListener("change",refresh);
+
+const noteCompanyToken="{Tên công ty}";
+const paymentMemoSuffix=" thanh toan phan mem Fastwork";
+
+function defaultNotes(paymentMemo){
+  const plain=value=>({value});
+  const strong=value=>({value,weight:true});
+  const subitem=value=>[{value,italic:true,indent:12}];
+  return [
+    {heading:"Phạm vi dịch vụ và chi phí bổ sung",entries:[
+      [plain("Gói dịch vụ áp dụng tối thiểu 12 tháng.")],
+      [strong("Chi phí mua bổ sung:")],
+      subitem("Đơn giá gói dịch vụ x Số lượng bổ sung x Số tháng còn lại của hợp đồng"),
+      subitem("Phí bổ sung buổi đào tạo: 1.000.000đ/buổi"),
+      subitem("Phí đào tạo trực tiếp ngoại tỉnh (1 Ngày = 2 Buổi): 2.000.000đ/ngày"),
+      [plain("Dịch vụ và dữ liệu chạy trên hạ tầng của Công ty FastWork Việt Nam. "),strong("Ngôn ngữ Tiếng Việt")],
+    ]},
+    {heading:"Triển khai và thanh toán",entries:[
+      [strong("Thời gian triển khai:"),plain(" từ 05 - 07 ngày làm việc kể từ ngày Khách hàng thanh toán và cung cấp đầy đủ dữ liệu cho FastWork")],
+      [strong("Điều khoản thanh toán:"),plain(" Thanh toán 100% sau khi ký kết Hợp đồng")],
+    ]},
+    {heading:"Hỗ trợ vận hành",entries:[
+      [plain("Hỗ trợ miễn phí trong suốt thời gian đăng ký sử dụng dịch vụ: Hỗ trợ qua group chat Zalo / Telegram / Viber")],
+      [plain("Hotline hỗ trợ: Miền Nam: 0931 787 575 | Miền Bắc: 0946 875 453")],
+    ]},
+    {heading:"Điều kiện gia hạn dịch vụ",entries:[
+      [plain("Đơn giá không đổi hoặc tăng không quá 10% đơn giá năm trước đó")],
+      [plain("Tặng voucher miễn phí 01 buổi đào tạo.")],
+    ]},
+    {heading:"Thông tin thanh toán",entries:[
+      [strong("Tên tài khoản:"),plain(" Chi nhánh Công ty TNHH Công nghệ FastWork Việt Nam")],
+      [strong("Tài khoản số:"),strong(" 03443778901")],
+      [plain("Tại Ngân hàng TMCP Tiên Phong – Chi nhánh Hồ Chí Minh – PGD Cộng Hòa")],
+      [strong("Nội dung thanh toán:"),plain(" "+paymentMemo)],
+    ]},
+  ];
+}
+
+const noteEntryText=entry=>entry.map(run=>run.value).join("");
+
+function fillNoteEditors(){
+  const editors=$("note-editors");
+  editors.replaceChildren();
+  for(const {heading,entries} of defaultNotes(noteCompanyToken+paymentMemoSuffix)){
+    const editor=$("note-template").content.firstElementChild.cloneNode(true);
+    editor.querySelector("span").textContent=heading;
+    const field=editor.querySelector("textarea");
+    field.setAttribute("aria-label","Nội dung "+heading);
+    field.rows=Math.min(entries.length,5);
+    field.value=entries.map(noteEntryText).join("\n");
+    editor.querySelector("input").addEventListener("change",event=>{
+      field.disabled=!event.target.checked;
+    });
+    editors.append(editor);
+  }
+}
+
+function editedNotes(company){
+  const defaults=defaultNotes(noteCompanyToken+paymentMemoSuffix);
+  return [...$("note-editors").children].flatMap((editor,index)=>{
+    if(!editor.querySelector("input").checked)return [];
+    const {heading,entries}=defaults[index];
+    const original=new Map(entries.map(entry=>[noteEntryText(entry),entry]));
+    const edited=editor.querySelector("textarea").value.split(/\r?\n/)
+      .map(line=>line.trim().replace(/^•\s*/,"")).filter(Boolean);
+    const runs=edited.map(line=>(original.get(line)??[{value:line}]).map(run=>({
+      ...run,value:run.value.replaceAll(noteCompanyToken,()=>company)
+    })));
+    return runs.length?[{heading,entries:runs}]:[];
+  });
+}
 
 // The PDF model contains only the fields presented to the customer.
 function customerQuote(quote,client,issued,expires,shortClient="",template="v2",grid=true) {
@@ -639,7 +728,7 @@ function customerQuote(quote,client,issued,expires,shortClient="",template="v2",
   return {
     template,grid,keepsFirstYearServicePrice,
     client,issued,expires,vat:quote.vat,condition:quote.condition,
-    paymentMemo:(shortClient || client)+" thanh toan phan mem Fastwork",
+    paymentMemo:(shortClient || client)+paymentMemoSuffix,
     officeGift:quote.officeGift,
     gross:[quote.original[4],quote.later[0]],
     reductions,
@@ -1057,38 +1146,9 @@ function buildPdf(quote,trySinglePage=true,preview=false) {
   }
 
   function notes(){
-    const plain=value=>({value});
-    const strong=value=>({value,weight:true});
-    const subitem=value=>[{value,italic:true,indent:12}];
-    const sections=[
-      {heading:"Phạm vi dịch vụ và chi phí bổ sung",entries:[
-        [plain("Gói dịch vụ áp dụng tối thiểu 12 tháng.")],
-        [strong("Chi phí mua bổ sung:")],
-        subitem("Đơn giá gói dịch vụ x Số lượng bổ sung x Số tháng còn lại của hợp đồng"),
-        subitem("Phí bổ sung buổi đào tạo: 1.000.000đ/buổi"),
-        subitem("Phí đào tạo trực tiếp ngoại tỉnh (1 Ngày = 2 Buổi): 2.000.000đ/ngày"),
-        [plain("Dịch vụ và dữ liệu chạy trên hạ tầng của Công ty FastWork Việt Nam. "),strong("Ngôn ngữ Tiếng Việt")],
-      ]},
-      {heading:"Triển khai và thanh toán",entries:[
-        [strong("Thời gian triển khai:"),plain(" từ 05 - 07 ngày làm việc kể từ ngày Khách hàng thanh toán và cung cấp đầy đủ dữ liệu cho FastWork")],
-        [strong("Điều khoản thanh toán:"),plain(" Thanh toán 100% sau khi ký kết Hợp đồng")],
-      ]},
-      {heading:"Hỗ trợ vận hành",entries:[
-        [plain("Hỗ trợ miễn phí trong suốt thời gian đăng ký sử dụng dịch vụ: Hỗ trợ qua group chat Zalo / Telegram / Viber")],
-        [plain("Hotline hỗ trợ: Miền Nam: 0931 787 575 | Miền Bắc: 0946 875 453")],
-      ]},
-      {heading:"Điều kiện gia hạn dịch vụ",entries:[
-        [plain("Đơn giá không đổi hoặc tăng không quá 10% đơn giá năm trước đó")],
-        [plain("Tặng voucher miễn phí 01 buổi đào tạo.")],
-      ]},
-      {heading:"Thông tin thanh toán",entries:[
-        [strong("Tên tài khoản:"),plain(" Chi nhánh Công ty TNHH Công nghệ FastWork Việt Nam")],
-        [strong("Tài khoản số:"),strong(" 03443778901")],
-        [plain("Tại Ngân hàng TMCP Tiên Phong – Chi nhánh Hồ Chí Minh – PGD Cộng Hòa")],
-        [strong("Nội dung thanh toán:"),plain(" "+quote.paymentMemo)],
-      ]},
-    ];
-    const textWidth=inner-36,size=10,leading=14,paragraphGap=3;
+    const sections=quote.notes??defaultNotes(quote.paymentMemo);
+    if(!sections.length)return;
+    const textWidth=inner-30,size=9,leading=12,paragraphGap=2,headingHeight=19,bottomInset=6;
     function wrapTerms(runs,width){
       const lines=[[]];
       let x=0;
@@ -1114,32 +1174,43 @@ function buildPdf(quote,trySinglePage=true,preview=false) {
       }
       return lines;
     }
-    page();
-    text("GHI CHÚ",margin,y,{size:18,weight:true,fill:color.dark});
-    y+=18;
-    sections.forEach(({heading,entries})=>{
-      const linesByEntry=entries.map(runs=>{
+    function notesPage(continued=false){
+      page();
+      text(continued?"GHI CHÚ (tiếp theo)":"GHI CHÚ",margin,y,{size:15,weight:true,fill:color.dark});
+      y+=13;
+    }
+    notesPage();
+    for(const {heading,entries} of sections){
+      const rows=entries.flatMap(runs=>{
         const indent=runs[0].indent??0;
-        return {indent,lines:wrapTerms(runs,textWidth-indent)};
+        const lines=wrapTerms(runs,textWidth-indent);
+        return lines.map((line,index)=>({
+          line,indent,bullet:index===0,depth:leading+(index===lines.length-1?paragraphGap:0)
+        }));
       });
-      const depth=35+linesByEntry.reduce((sum,{lines})=>sum+lines.length*leading+paragraphGap,0);
-      if(y+depth>height-bottom)page();
-      rect(margin,y,inner,depth,"0.97 0.98 0.97");
-      rect(margin,y,inner,25,color.light);
-      rect(margin,y,2,depth,color.dark);
-      text(heading,margin+12,y+17,{size:11,weight:true,fill:color.dark});
-      let top=y+40;
-      for(const {indent,lines} of linesByEntry){
-        text("•",margin+12+indent,top,{size,fill:color.dark});
-        for(const line of lines){
-          for(const {chunk,x,weight,italic} of line)
-            text(chunk,margin+24+indent+x,top,{size,weight,italic,fill:color.ink});
-          top+=leading;
+      let offset=0;
+      while(offset<rows.length){
+        if(y+headingHeight+bottomInset+rows[offset].depth>height-bottom)notesPage(true);
+        const start=offset;
+        let depth=headingHeight+bottomInset;
+        while(offset<rows.length && y+depth+rows[offset].depth<=height-bottom){
+          depth+=rows[offset++].depth;
         }
-        top+=paragraphGap;
+        rect(margin,y,inner,depth,"0.97 0.98 0.97");
+        rect(margin,y,inner,headingHeight,color.light);
+        rect(margin,y,2,depth,color.dark);
+        text(heading+(start?" (tiếp theo)":""),margin+9,y+13.5,{size:10,weight:true,fill:color.dark});
+        let top=y+headingHeight+10.5;
+        for(const {line,indent,bullet,depth:rowDepth} of rows.slice(start,offset)){
+          if(bullet)text("•",margin+9+indent,top,{size,fill:color.dark});
+          for(const {chunk,x,weight,italic} of line){
+            text(chunk,margin+20+indent+x,top,{size,weight,italic,fill:color.ink});
+          }
+          top+=rowDepth;
+        }
+        y+=depth+8;
       }
-      y+=depth+13;
-    });
+    }
   }
 
   function parties(){
@@ -1277,6 +1348,7 @@ form.addEventListener("submit",async event=>{
     const shortClient=$("client-short").value.trim();
     const template=$("pdf-template").value;
     const model=customerQuote(quote,client,issued,expires,shortClient,template,$("pdf-grid").checked);
+    model.notes=editedNotes(shortClient || client);
     if(event.submitter===$("preview-pdf")){
       const pages=buildPdf(model,true,true);
       const fonts=pdfAssets.fonts.map((font,index)=>
